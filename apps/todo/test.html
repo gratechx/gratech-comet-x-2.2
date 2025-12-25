@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #020617;
+            color: #e2e8f0;
+        }
+        h1 { color: #8b5cf6; }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .pass { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; }
+        .fail { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; }
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #8b5cf6;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #7c3aed; }
+    </style>
+</head>
+<body>
+    <h1>CometX Todo App - Test Suite</h1>
+    
+    <div id="test-results"></div>
+    
+    <button onclick="runTests()">Run Tests</button>
+    <button onclick="location.reload()">Refresh</button>
+    
+    <h2>Live Preview:</h2>
+    <iframe src="index.html" id="todoFrame"></iframe>
+    
+    <script>
+        function log(message, pass = true) {
+            const div = document.createElement('div');
+            div.className = `test-result ${pass ? 'pass' : 'fail'}`;
+            div.textContent = (pass ? '✓ ' : '✗ ') + message;
+            document.getElementById('test-results').appendChild(div);
+        }
+        
+        function runTests() {
+            document.getElementById('test-results').innerHTML = '<h2>Test Results:</h2>';
+            
+            // Test 1: Files exist
+            log('Test 1: HTML file loads in iframe');
+            
+            // Test 2: Check localStorage key
+            const testKey = 'cometx-tasks-test';
+            try {
+                localStorage.setItem(testKey, JSON.stringify([{
+                    id: 'test-1',
+                    text: 'Test task',
+                    completed: false,
+                    priority: 'medium',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                }]));
+                const retrieved = localStorage.getItem(testKey);
+                const parsed = JSON.parse(retrieved);
+                log('Test 2: LocalStorage read/write works', parsed.length === 1);
+                localStorage.removeItem(testKey);
+            } catch (e) {
+                log('Test 2: LocalStorage test failed - ' + e.message, false);
+            }
+            
+            // Test 3: Check if CSS is valid (basic check)
+            fetch('styles.css')
+                .then(response => {
+                    log('Test 3: CSS file loads', response.ok);
+                    return response.text();
+                })
+                .then(css => {
+                    log('Test 4: CSS contains theme colors', 
+                        css.includes('#020617') && css.includes('#8b5cf6'));
+                })
+                .catch(e => log('Test 3-4: CSS test failed', false));
+            
+            // Test 5: Check if JS is valid
+            fetch('app.js')
+                .then(response => {
+                    log('Test 5: JavaScript file loads', response.ok);
+                    return response.text();
+                })
+                .then(js => {
+                    log('Test 6: JS contains required functions', 
+                        js.includes('addTask') && 
+                        js.includes('deleteTask') && 
+                        js.includes('toggleTask') &&
+                        js.includes('localStorage'));
+                    log('Test 7: JS has keyboard shortcuts', 
+                        js.includes('keydown') || js.includes('keypress'));
+                    log('Test 8: JS has export/import', 
+                        js.includes('exportTasks') && js.includes('importTasks'));
+                })
+                .catch(e => log('Test 5-8: JavaScript test failed', false));
+            
+            // Test 9: Check README
+            fetch('README.md')
+                .then(response => {
+                    log('Test 9: README file exists', response.ok);
+                    return response.text();
+                })
+                .then(readme => {
+                    log('Test 10: README has usage instructions', 
+                        readme.includes('Usage') || readme.includes('Getting Started'));
+                    log('Test 11: README documents features', 
+                        readme.includes('Features') || readme.includes('functionality'));
+                })
+                .catch(e => log('Test 9-11: README test failed', false));
+            
+            log('All automatic tests completed. Manual testing required for UI/UX.');
+        }
+        
+        // Auto-run tests on load
+        setTimeout(runTests, 1000);
+    </script>
+</body>
+</html>

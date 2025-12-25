@@ -1,0 +1,36 @@
+# Secrets and Keys
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+authorized_keys
+.secure/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Frontend Build
+frontend/dist/
+frontend/.vite/
+frontend/node_modules/
+frontend/package-lock.json
+dist/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

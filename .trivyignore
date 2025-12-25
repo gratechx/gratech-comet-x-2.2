@@ -1,0 +1,13 @@
+# Trivy Ignore File for CometX
+# Ignore known false positives or accepted risks
+
+# Development dependencies - not in production
+CVE-2024-28849
+CVE-2024-37890
+
+# Node.js ecosystem - waiting for upstream fix
+CVE-2024-27980
+
+# Frontend build tools - dev only
+npm:micromatch
+npm:braces

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List - CometX by GRATECH</title>
+    <meta name="description" content="Modern To-Do List Application with Local Storage - Part of CometX Platform">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <svg class="icon-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
+                    </svg>
+                    <h1>CometX Tasks</h1>
+                </div>
+                <a href="../../frontend/index.html" class="back-link" aria-label="Back to CometX">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Back to CometX
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="todo-container">
+                <!-- Controls -->
+                <div class="controls-section">
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="taskInput" 
+                            placeholder="What needs to be done?" 
+                            aria-label="New task input"
+                            class="task-input"
+                        >
+                        <select id="prioritySelect" aria-label="Priority level" class="priority-select">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                        <button id="addTaskBtn" aria-label="Add task" class="btn btn-primary">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14m-7-7h14"/>
+                            </svg>
+                            Add Task
+                        </button>
+                    </div>
+
+                    <!-- Search and Actions -->
+                    <div class="search-actions">
+                        <div class="search-group">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                placeholder="Search tasks..." 
+                                aria-label="Search tasks"
+                                class="search-input"
+                            >
+                        </div>
+                        <div class="action-buttons">
+                            <button id="exportBtn" aria-label="Export tasks" class="btn btn-secondary" title="Export tasks as JSON">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3"/>
+                                </svg>
+                                Export
+                            </button>
+                            <button id="importBtn" aria-label="Import tasks" class="btn btn-secondary" title="Import tasks from JSON">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7-5-5-5 5m5-5v12"/>
+                                </svg>
+                                Import
+                            </button>
+                            <input type="file" id="importFile" accept=".json" style="display: none;" aria-label="Import file">
+                            <button id="clearCompletedBtn" aria-label="Clear completed tasks" class="btn btn-danger" title="Clear all completed tasks">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/>
+                                </svg>
+                                Clear Completed
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-section" role="status" aria-live="polite">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">Total Tasks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeCount">0</div>
+                        <div class="stat-label">Active</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedCount">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-section" role="tablist">
+                    <button 
+                        class="filter-btn active" 
+                        data-filter="all"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="taskList"
+                    >All</button>
+                    <button 
+                        class="filter-btn" 
+                        data-filter="active"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="taskList"
+                    >Active</button>
+                    <button 
+                        class="filter-btn" 
+                        data-filter="completed"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="taskList"
+                    >Completed</button>
+                </div>
+
+                <!-- Task List -->
+                <div class="tasks-section">
+                    <ul id="taskList" class="task-list" role="tabpanel" aria-label="Task list"></ul>
+                    <div id="emptyState" class="empty-state">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                        </svg>
+                        <h3>No tasks yet</h3>
+                        <p>Add a task to get started!</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>CometX Tasks - Part of GRATECH COMET Ecosystem</p>
+                <div class="keyboard-hints">
+                    <span><kbd>Enter</kbd> Add task</span>
+                    <span><kbd>Ctrl+E</kbd> Export</span>
+                    <span><kbd>Ctrl+I</kbd> Import</span>
+                    <span><kbd>Esc</kbd> Cancel edit</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
